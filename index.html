@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自己紹介クイズ大会</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF6E3;
+    --warm-white: #FFFBF0;
+    --onigiri-black: #1A1208;
+    --nori: #2C3E2D;
+    --ume-red: #C0392B;
+    --salmon: #E8836A;
+    --rice: #F5F0DC;
+    --tan: #D4B896;
+    --gold: #C9A84C;
+    --shadow: rgba(26,18,8,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background-color: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(180,160,120,0.05) 30px, rgba(180,160,120,0.05) 31px),
+      repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(180,160,120,0.05) 30px, rgba(180,160,120,0.05) 31px);
+    pointer-events: none;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+  }
+
+  /* SCREENS */
+  .screen { display: none; flex-direction: column; align-items: center; gap: 20px; width: 100%; }
+  .screen.active { display: flex; animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  /* TITLE */
+  .title-onigiri {
+    font-size: 88px;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 16px var(--shadow));
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  .title-main {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--onigiri-black);
+    line-height: 1.8;
+    letter-spacing: .05em;
+    text-align: center;
+  }
+  .title-sub {
+    font-size: 12px;
+    color: var(--tan);
+    text-align: center;
+    letter-spacing: .12em;
+    margin-top: 4px;
+  }
+
+  /* TOPIC CARD */
+  .topic-card {
+    background: var(--nori);
+    border-radius: 24px;
+    padding: 44px 32px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 7px 0 #1a2419, 0 14px 36px rgba(44,62,45,.28);
+    position: relative;
+    overflow: hidden;
+    transition: transform .12s;
+  }
+  .topic-card:active { transform: translateY(3px); box-shadow: 0 4px 0 #1a2419, 0 7px 18px rgba(44,62,45,.2); }
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--ume-red), var(--salmon), var(--gold));
+  }
+  .topic-remain {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    color: rgba(255,255,255,.3);
+    margin-bottom: 16px;
+  }
+  .topic-emoji { font-size: 56px; display: block; margin-bottom: 18px; }
+  .topic-text {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #fff;
+    line-height: 1.5;
+    letter-spacing: .04em;
+  }
+
+  /* PHASE BADGE */
+  .phase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .1em;
+  }
+  .phase-intro { background: rgba(44,62,45,.1);   color: var(--nori); }
+  .phase-quiz  { background: rgba(192,57,43,.1);  color: var(--ume-red); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--onigiri-black);
+  }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%;
+    padding: 17px;
+    border-radius: 14px;
+    border: none;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    cursor: pointer;
+    transition: transform .1s, box-shadow .1s;
+    letter-spacing: .05em;
+  }
+  .btn:active { transform: translateY(3px); }
+
+  .btn-primary {
+    background: var(--ume-red);
+    color: #fff;
+    box-shadow: 0 5px 0 #8B2020, 0 8px 22px rgba(192,57,43,.28);
+  }
+  .btn-primary:active { box-shadow: 0 2px 0 #8B2020; }
+
+  .btn-secondary {
+    background: var(--nori);
+    color: #fff;
+    box-shadow: 0 5px 0 #1a2419, 0 8px 22px rgba(44,62,45,.2);
+  }
+  .btn-secondary:active { box-shadow: 0 2px 0 #1a2419; }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #fff;
+    box-shadow: 0 5px 0 #9a7a30;
+  }
+  .btn-gold:active { box-shadow: 0 2px 0 #9a7a30; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--tan);
+    box-shadow: none;
+    font-size: 14px;
+  }
+
+  /* EMPTY STATE */
+  .empty-card {
+    background: var(--warm-white);
+    border-radius: 24px;
+    padding: 44px 32px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 4px 0 var(--tan), 0 8px 24px var(--shadow);
+    border: 1.5px solid rgba(212,184,150,.4);
+  }
+  .empty-icon  { font-size: 48px; margin-bottom: 14px; display: block; }
+  .empty-title { font-family:'Noto Serif JP',serif; font-weight:900; font-size:20px; color:var(--onigiri-black); margin-bottom:8px; }
+  .empty-sub   { font-size:13px; color:var(--tan); line-height:1.7; }
+
+  .dot-divider { display:flex; gap:6px; justify-content:center; }
+  .dot-divider span { width:4px;height:4px;border-radius:50%;background:var(--tan);opacity:.5; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--onigiri-black);
+    color: #fff;
+    padding: 12px 26px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform .3s;
+    z-index: 100;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media(max-width:360px) { .topic-text{font-size:22px} .title-main{font-size:18px} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== タイトル ===== -->
+  <div class="screen active" id="screen-title">
+    <div class="title-onigiri">🍙</div>
+    <div>
+      <div class="title-main">自己紹介クイズ大会</div>
+    </div>
+    <button class="btn btn-primary" onclick="showScreen('screen-intro')">はじめる 🍙</button>
+    <div class="dot-divider"><span></span><span></span><span></span></div>
+    <div style="font-size:12px;color:var(--tan);text-align:center;line-height:1.9;">
+      お題に沿って自己紹介をして<br>あとからクイズで出し合うゲームです
+    </div>
+  </div>
+
+  <!-- ===== 自己紹介タイム ===== -->
+  <div class="screen" id="screen-intro">
+    <div class="section-header">
+      <div class="section-title">自己紹介タイム</div>
+      <div class="phase-badge phase-intro">🗣️ 前半</div>
+    </div>
+
+    <!-- お題カード（最初は空） -->
+    <div class="empty-card" id="intro-empty">
+      <span class="empty-icon">🎲</span>
+      <div class="empty-title">お題を引こう！</div>
+      <div class="empty-sub">ボタンを押すとお題がランダムで出ます</div>
+    </div>
+    <div class="topic-card" id="intro-topic-card" style="display:none;">
+      <div class="topic-remain" id="intro-remain"></div>
+      <span class="topic-emoji" id="intro-emoji"></span>
+      <div class="topic-text"  id="intro-text"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-draw" onclick="drawTopic()">▶ お題を引く</button>
+    <button class="btn btn-gold"  id="btn-to-quiz" style="display:none;" onclick="goToQuiz()">クイズスタート！ ❓</button>
+    <button class="btn btn-ghost" onclick="showScreen('screen-title')">← タイトルへ</button>
+  </div>
+
+  <!-- ===== クイズタイム ===== -->
+  <div class="screen" id="screen-quiz">
+    <div class="section-header">
+      <div class="section-title">クイズタイム</div>
+      <div class="phase-badge phase-quiz">❓ 後半</div>
+    </div>
+
+    <div class="topic-card" id="quiz-topic-card">
+      <div class="topic-remain" id="quiz-remain"></div>
+      <span class="topic-emoji" id="quiz-emoji"></span>
+      <div class="topic-text"  id="quiz-text"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-next-quiz" onclick="nextQuiz()">次のお題へ →</button>
+    <button class="btn btn-ghost" onclick="showScreen('screen-intro')">← 自己紹介タイムへ</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// お題リスト 80問
+// ============================================================
+const ALL_TOPICS = [
+  { emoji:'🌟', text:'会ってみたい人' },
+  { emoji:'✈️', text:'行きたい国・場所' },
+  { emoji:'🍽️', text:'今いちばん食べたいもの' },
+  { emoji:'📍', text:'お気に入りの場所' },
+  { emoji:'🎁', text:'おすすめのアイテム' },
+  { emoji:'📱', text:'おすすめのアプリ・ゲーム' },
+  { emoji:'🐾', text:'飼っているペット・飼ってみたいペット' },
+  { emoji:'🛍️', text:'買わなきゃよかったもの' },
+  { emoji:'🍳', text:'昨日食べたもの' },
+  { emoji:'🌍', text:'今日で世界が終わるとしたら何する？' },
+  { emoji:'💡', text:'気をつけていること' },
+  { emoji:'🌈', text:'こどものころの夢' },
+  { emoji:'🚀', text:'これから始めたいこと' },
+  { emoji:'🗺️', text:'最近遊びに行ったところ' },
+  { emoji:'😊', text:'最近うれしかったこと' },
+  { emoji:'😋', text:'最近おいしかったもの' },
+  { emoji:'😲', text:'最近おどろいたこと' },
+  { emoji:'😂', text:'最近おもしろかったこと' },
+  { emoji:'🔄', text:'最近変えたこと' },
+  { emoji:'🛒', text:'最近買ってよかったもの' },
+  { emoji:'🥺', text:'最近感動したこと' },
+  { emoji:'🎵', text:'最近聴いている音楽' },
+  { emoji:'⭐', text:'最近気になっている芸能人' },
+  { emoji:'📰', text:'最近気になっているニュース' },
+  { emoji:'🤝', text:'最近したい行い' },
+  { emoji:'💬', text:'最近知ったこと' },
+  { emoji:'🌱', text:'最近始めたこと' },
+  { emoji:'🔥', text:'最近ハマっていること' },
+  { emoji:'🎀', text:'最近欲しいもの' },
+  { emoji:'🎬', text:'最近見た映画・ドラマ' },
+  { emoji:'📺', text:'最近見ている番組・動画' },
+  { emoji:'📚', text:'最近読んだ本・マンガ' },
+  { emoji:'💛', text:'自分の好きなところ' },
+  { emoji:'✏️', text:'自分の名前を変えるなら何？' },
+  { emoji:'🐘', text:'自分を動物にたとえるなら何？' },
+  { emoji:'🏡', text:'出身地' },
+  { emoji:'🍱', text:'人生最後に食べたいもの' },
+  { emoji:'🎯', text:'人生で一度はやってみたいこと' },
+  { emoji:'🍦', text:'好きなアイス' },
+  { emoji:'🎨', text:'好きな色' },
+  { emoji:'🍬', text:'好きなお菓子' },
+  { emoji:'🍙', text:'好きなおにぎりの具' },
+  { emoji:'🎭', text:'好きなキャラクター' },
+  { emoji:'🗣️', text:'好きな言葉・セリフ' },
+  { emoji:'🍣', text:'好きな寿司ネタ' },
+  { emoji:'⚽', text:'好きなスポーツ・運動' },
+  { emoji:'🏆', text:'好きなチーム・グループ' },
+  { emoji:'🏪', text:'好きなチェーン店' },
+  { emoji:'🦁', text:'好きな動物' },
+  { emoji:'🎉', text:'好きな年間行事・イベント' },
+  { emoji:'☕', text:'好きな飲み物' },
+  { emoji:'🍞', text:'好きなパン' },
+  { emoji:'💕', text:'好きな人のタイプ' },
+  { emoji:'🏬', text:'好きな店' },
+  { emoji:'🫕', text:'好きな味噌汁の具' },
+  { emoji:'🍜', text:'好きな麺料理' },
+  { emoji:'🥦', text:'好きな野菜・くだもの' },
+  { emoji:'🙌', text:'すごいなあと思う人' },
+  { emoji:'💆', text:'ストレス解消法' },
+  { emoji:'♓', text:'星座' },
+  { emoji:'👔', text:'体験してみたい仕事' },
+  { emoji:'⏳', text:'タイムマシンで行ってみたいところ' },
+  { emoji:'🔍', text:'ちょっとしたこだわり' },
+  { emoji:'🛒', text:'ついコンビニで買ってしまうもの' },
+  { emoji:'🤔', text:'ついやってしまうこと' },
+  { emoji:'😅', text:'できればやりたくないこと' },
+  { emoji:'👻', text:'透明人間になったらしたいこと' },
+  { emoji:'💪', text:'特技' },
+  { emoji:'🦋', text:'なってみたい生き物' },
+  { emoji:'😍', text:'何をしているときが幸せ？' },
+  { emoji:'📦', text:'ハマって集めたもの' },
+  { emoji:'⚡', text:'必殺技がひとつだけ使えるとしたら何？' },
+  { emoji:'🤖', text:'未来の技術で欲しいもの' },
+  { emoji:'🏝️', text:'無人島にひとつだけ持っていくとしたら何？' },
+  { emoji:'🌅', text:'モーニングルーティン' },
+  { emoji:'🎽', text:'やったことのある部活・サークル' },
+  { emoji:'💴', text:'1万円あったら何に使う？' },
+  { emoji:'💰', text:'100万円あったら何に使う？' },
+  { emoji:'🏖️', text:'2週間休みがあったら何する？' },
+];
+
+// ============================================================
+// State
+// ============================================================
+let usedIdx   = new Set(); // 自己紹介タイムで出たインデックス（全体）
+let drawnList = [];        // 前回クイズスタート以降に引いたお題
+let quizQueue = [];        // クイズタイムのキュー
+let currentQuiz = null;
+
+// ============================================================
+// 自己紹介タイム
+// ============================================================
+function drawTopic() {
+  const remaining = ALL_TOPICS.map((_,i)=>i).filter(i => !usedIdx.has(i));
+
+  if (remaining.length === 0) {
+    showToast('全てのお題が出ました！');
+    return;
+  }
+
+  // ランダムに1つ選択（過去に出たものは除外済み）
+  const idx = remaining[Math.floor(Math.random() * remaining.length)];
+  usedIdx.add(idx);
+  const topic = ALL_TOPICS[idx];
+  drawnList.push(topic); // 記憶
+
+  // カードアニメーション
+  const card = document.getElementById('intro-topic-card');
+  card.style.transform = 'scale(0.93)';
+  setTimeout(() => card.style.transform = '', 140);
+
+  // 表示
+  document.getElementById('intro-empty').style.display = 'none';
+  card.style.display = '';
+  document.getElementById('intro-emoji').textContent  = topic.emoji;
+  document.getElementById('intro-text').textContent   = topic.text;
+  document.getElementById('intro-remain').textContent =
+    `残り ${remaining.length - 1} 問`;
+
+  // クイズボタン表示
+  document.getElementById('btn-to-quiz').style.display = '';
+}
+
+// ============================================================
+// クイズタイム
+// ============================================================
+function goToQuiz() {
+  if (drawnList.length === 0) { showToast('お題がまだありません'); return; }
+
+  // クイズスタートを押した時点の drawnList をそのままキューにする
+  // （前回クイズスタート以降に新たに引いたお題のみ）
+  quizQueue = [...drawnList].sort(() => Math.random() - 0.5);
+
+  // クイズスタートしたら drawnList をリセット（次回は新たに引いた分だけ）
+  drawnList = [];
+
+  if (quizQueue.length === 0) { showToast('お題がまだありません'); return; }
+
+  renderQuizTopic();
+  showScreen('screen-quiz');
+}
+
+function renderQuizTopic() {
+  if (quizQueue.length === 0) {
+    showToast('クイズ終了！お疲れさまでした 🎉');
+    showScreen('screen-intro');
+    return;
+  }
+
+  const topic = quizQueue[0];
+  currentQuiz = topic;
+
+  const card = document.getElementById('quiz-topic-card');
+  card.style.transform = 'scale(0.93)';
+  setTimeout(() => card.style.transform = '', 140);
+
+  const total = quizQueue.length;
+  document.getElementById('quiz-emoji').textContent  = topic.emoji;
+  document.getElementById('quiz-text').textContent   = topic.text;
+  document.getElementById('quiz-remain').textContent = `残り ${total} 問`;
+
+  document.getElementById('btn-next-quiz').textContent =
+    quizQueue.length === 1 ? 'クイズ終了！ 🎉' : '次のお題へ →';
+}
+
+function nextQuiz() {
+  quizQueue.shift();
+  renderQuizTopic();
+}
+
+// ============================================================
+// ユーティリティ
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+</script>
+</body>
+</html>
